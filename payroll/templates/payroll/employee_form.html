@@ -1,0 +1,115 @@
+{% extends 'payroll/base.html' %}
+
+{% block title %}{% if is_edit %}Edit{% else %}Add{% endif %} Employee - Payslip System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h4 class="mb-0 fw-semibold">
+                    {% if is_edit %}Edit Employee: {{ employee.employee_name }}{% else %}Add New Employee{% endif %}
+                </h4>
+                <a href="{% url 'employee_list' %}" class="btn btn-sm btn-outline-secondary">Back to List</a>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <h6 class="text-uppercase text-muted small fw-semibold mb-3">Basic Information</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="{{ form.employee_name.id_for_label }}" class="form-label">Employee Name *</label>
+                            {{ form.employee_name }}
+                            {% for error in form.employee_name.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.employee_id.id_for_label }}" class="form-label">Employee ID *</label>
+                            {{ form.employee_id }}
+                            {% for error in form.employee_id.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.designation.id_for_label }}" class="form-label">Designation *</label>
+                            {{ form.designation }}
+                            {% for error in form.designation.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.joining_date.id_for_label }}" class="form-label">Joining Date *</label>
+                            {{ form.joining_date }}
+                            {% for error in form.joining_date.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <h6 class="text-uppercase text-muted small fw-semibold mb-3">Salary &amp; Percentage Structure</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.basic_salary.id_for_label }}" class="form-label">Basic Salary (&#8377;) *</label>
+                            {{ form.basic_salary }}
+                            {% for error in form.basic_salary.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.hra_percent.id_for_label }}" class="form-label">HRA (% of Basic) *</label>
+                            {{ form.hra_percent }}
+                            {% for error in form.hra_percent.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.da_percent.id_for_label }}" class="form-label">DA (% of Basic) *</label>
+                            {{ form.da_percent }}
+                            {% for error in form.da_percent.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.other_allowances_percent.id_for_label }}" class="form-label">Other Allowances (% of Basic) *</label>
+                            {{ form.other_allowances_percent }}
+                            {% for error in form.other_allowances_percent.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.esi_percent.id_for_label }}" class="form-label">ESI Deduction (% of Earned Gross) *</label>
+                            {{ form.esi_percent }}
+                            {% for error in form.esi_percent.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.pf_percent.id_for_label }}" class="form-label">PF Deduction (% of Adjusted Basic) *</label>
+                            {{ form.pf_percent }}
+                            {% for error in form.pf_percent.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i>
+                            {% if is_edit %}Update Employee{% else %}Create Employee{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

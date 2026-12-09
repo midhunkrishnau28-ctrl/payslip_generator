@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payslip - {{ payslip.employee.employee_id }} - {{ payslip.month_name }} {{ payslip.year }}</title>
+    <style>
+        @page {
+            size: a4 portrait;
+            margin: 14mm;
+        }
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 11px;
+            color: #212529;
+        }
+        .header-table {
+            width: 100%;
+            border-bottom: 2px solid #0d6efd;
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+        }
+        .company-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0d6efd;
+        }
+        .doc-title {
+            font-size: 15px;
+            font-weight: bold;
+            text-align: right;
+        }
+        .sub-meta {
+            color: #6c757d;
+            font-size: 10px;
+        }
+        table.info-table,
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+        }
+        table.info-table td,
+        table.info-table th,
+        table.data-table td,
+        table.data-table th {
+            border: 1px solid #ced4da;
+            padding: 6px 8px;
+        }
+        table.info-table th,
+        table.data-table th {
+            background-color: #f1f5f9;
+            text-align: left;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .fw-bold {
+            font-weight: bold;
+        }
+        .text-danger {
+            color: #b02a37;
+        }
+        .net-box {
+            border: 1px solid #0d6efd;
+            background-color: #eef5ff;
+            padding: 10px 12px;
+            margin-top: 8px;
+        }
+        .footer-note {
+            margin-top: 22px;
+            font-size: 9px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <table class="header-table">
+        <tr>
+            <td>
+                <div class="company-name">{{ company_name }}</div>
+                {% if company_address %}<div class="sub-meta">{{ company_address }}</div>{% endif %}
+                {% if company_email %}<div class="sub-meta">{{ company_email }}</div>{% endif %}
+            </td>
+            <td class="text-right">
+                <div class="doc-title">SALARY PAYSLIP</div>
+                <div>{{ payslip.month_name }} {{ payslip.year }}</div>
+                <div class="sub-meta">Generated: {{ payslip.generated_on|date:"d M Y, H:i" }}</div>
+            </td>
+        </tr>
+    </table>
+
+    <table class="info-table">
+        <tr>
+            <th style="width: 22%;">Employee Name</th>
+            <td style="width: 28%;">{{ payslip.employee.employee_name }}</td>
+            <th style="width: 22%;">Pay Period</th>
+            <td style="width: 28%;">{{ payslip.month_name }} {{ payslip.year }}</td>
+        </tr>
+        <tr>
+            <th>Employee ID</th>
+            <td>{{ payslip.employee.employee_id }}</td>
+            <th>Working Days</th>
+            <td>{{ payslip.working_days }}</td>
+        </tr>
+        <tr>
+            <th>Designation</th>
+            <td>{{ payslip.employee.designation }}</td>
+            <th>Leave Days</th>
+            <td>{{ payslip.leave_days }} (Paid: {{ payslip.paid_days }})</td>
+        </tr>
+        <tr>
+            <th>Joining Date</th>
+            <td>{{ payslip.employee.joining_date|date:"d M Y" }}</td>
+            <th>Per-Day Salary</th>
+            <td>Rs. {{ payslip.per_day_salary|floatformat:2 }}</td>
+        </tr>
+    </table>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 55%;">Earnings</th>
+                <th class="text-right" style="width: 45%;">Amount (INR)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Basic Salary</td>
+                <td class="text-right">Rs. {{ payslip.basic|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>House Rent Allowance (HRA)</td>
+                <td class="text-right">Rs. {{ payslip.hra|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>Dearness Allowance (DA)</td>
+                <td class="text-right">Rs. {{ payslip.da|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>Other Allowances</td>
+                <td class="text-right">Rs. {{ payslip.other_allowances|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td class="fw-bold">Gross Salary</td>
+                <td class="text-right fw-bold">Rs. {{ payslip.gross_salary|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td class="text-danger">Less: Loss of Pay (LOP)</td>
+                <td class="text-right text-danger">- Rs. {{ payslip.loss_of_pay_amount|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td class="fw-bold">Earned Gross Salary</td>
+                <td class="text-right fw-bold">Rs. {{ payslip.earned_gross|floatformat:2 }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 55%;">Deductions</th>
+                <th class="text-right" style="width: 45%;">Amount (INR)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Employees' State Insurance (ESI)</td>
+                <td class="text-right">Rs. {{ payslip.esi_deduction|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td>Provident Fund (PF)</td>
+                <td class="text-right">Rs. {{ payslip.pf_deduction|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td class="fw-bold">Total Deductions</td>
+                <td class="text-right fw-bold">Rs. {{ payslip.total_deductions|floatformat:2 }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="net-box">
+        <table style="width: 100%;">
+            <tr>
+                <td>
+                    <div class="fw-bold">NET PAYABLE SALARY</div>
+                    <div>In Words: {{ payslip.net_salary_in_words }}</div>
+                </td>
+                <td class="text-right fw-bold" style="font-size: 16px; color: #0d6efd;">
+                    Rs. {{ payslip.net_salary|floatformat:2 }}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <table class="footer-note" style="width: 100%;">
+        <tr>
+            <td>This is a system-generated payslip and does not require a physical signature.</td>
+            <td class="text-right">Authorized Signatory</td>
+        </tr>
+    </table>
+</body>
+</html>

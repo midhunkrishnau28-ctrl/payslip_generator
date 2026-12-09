@@ -1,0 +1,102 @@
+{% extends 'payroll/base.html' %}
+
+{% block title %}Dashboard - Payslip System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="h3 mb-1 fw-semibold">Payroll Dashboard</h2>
+        <p class="text-muted mb-0">Overview of employee records and monthly payslips</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'employee_create' %}" class="btn btn-outline-primary">
+            <i class="bi bi-person-plus me-1"></i> Add Employee
+        </a>
+        <a href="{% url 'payslip_generate' %}" class="btn btn-primary">
+            <i class="bi bi-calculator me-1"></i> Generate Payslip
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase fw-semibold">Total Employees</div>
+                <div class="display-6 fw-bold text-primary my-2">{{ total_employees }}</div>
+                <a href="{% url 'employee_list' %}" class="small text-decoration-none">Manage employees &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase fw-semibold">Payslips ({{ current_month_label }})</div>
+                <div class="display-6 fw-bold text-success my-2">{{ current_month_payslips }}</div>
+                <a href="{% url 'payslip_generate' %}" class="small text-decoration-none">Generate monthly payslip &rarr;</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase fw-semibold">Total Payslips Generated</div>
+                <div class="display-6 fw-bold text-dark my-2">{{ total_payslips }}</div>
+                <a href="{% url 'payslip_history' %}" class="small text-decoration-none">View payslip history &rarr;</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h5 class="mb-0 fw-semibold">Recent Payslips</h5>
+        <a href="{% url 'payslip_history' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+    </div>
+    <div class="card-body p-0">
+        {% if recent_payslips %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Employee</th>
+                        <th>Pay Period</th>
+                        <th class="text-end">Leave Days</th>
+                        <th class="text-end">Gross Salary</th>
+                        <th class="text-end">Net Salary</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for slip in recent_payslips %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ slip.employee.employee_name }}</div>
+                            <div class="small text-muted">{{ slip.employee.employee_id }} &bull; {{ slip.employee.designation }}</div>
+                        </td>
+                        <td>{{ slip.month_name }} {{ slip.year }}</td>
+                        <td class="text-end">{{ slip.leave_days }} / {{ slip.working_days }}</td>
+                        <td class="text-end">&#8377; {{ slip.gross_salary|floatformat:2 }}</td>
+                        <td class="text-end fw-semibold text-success">&#8377; {{ slip.net_salary|floatformat:2 }}</td>
+                        <td class="text-end">
+                            <a href="{% url 'payslip_detail' slip.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                            <a href="{% url 'payslip_pdf' slip.pk %}" class="btn btn-sm btn-outline-secondary">PDF</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-4 text-center text-muted">
+            No payslips generated yet.
+            {% if total_employees == 0 %}
+            Start by <a href="{% url 'employee_create' %}">adding an employee</a>.
+            {% else %}
+            <a href="{% url 'payslip_generate' %}">Generate your first payslip</a>.
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

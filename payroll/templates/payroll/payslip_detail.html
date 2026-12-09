@@ -1,0 +1,184 @@
+{% extends 'payroll/base.html' %}
+
+{% block title %}Payslip - {{ payslip.employee.employee_name }} ({{ payslip.month_name }} {{ payslip.year }}){% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2 no-print" style="max-width: 900px; margin: 0 auto;">
+    <a href="{% url 'payslip_history' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Payslip History
+    </a>
+    <div class="d-flex gap-2">
+        <a href="{% url 'payslip_pdf' payslip.pk %}" class="btn btn-outline-danger">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF
+        </a>
+        <button type="button" onclick="window.print()" class="btn btn-primary">
+            <i class="bi bi-printer me-1"></i> Print Payslip
+        </button>
+    </div>
+</div>
+
+<div class="payslip-sheet">
+    <div class="payslip-header d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+            <h3 class="mb-1 fw-bold text-primary">{{ company_name }}</h3>
+            {% if company_address %}
+            <div class="text-muted small">{{ company_address }}</div>
+            {% endif %}
+            {% if company_email %}
+            <div class="text-muted small">{{ company_email }}</div>
+            {% endif %}
+        </div>
+        <div class="text-md-end">
+            <div class="fs-5 fw-bold text-uppercase">Salary Payslip</div>
+            <div class="fw-semibold text-secondary">{{ payslip.month_name }} {{ payslip.year }}</div>
+            <div class="small text-muted">Generated: {{ payslip.generated_on|date:"d M Y, H:i" }}</div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <table class="table table-sm table-bordered mb-0">
+                <tbody>
+                    <tr>
+                        <th class="table-light" style="width: 45%;">Employee Name</th>
+                        <td class="fw-semibold">{{ payslip.employee.employee_name }}</td>
+                    </tr>
+                    <tr>
+                        <th class="table-light">Employee ID</th>
+                        <td>{{ payslip.employee.employee_id }}</td>
+                    </tr>
+                    <tr>
+                        <th class="table-light">Designation</th>
+                        <td>{{ payslip.employee.designation }}</td>
+                    </tr>
+                    <tr>
+                        <th class="table-light">Joining Date</th>
+                        <td>{{ payslip.employee.joining_date|date:"d M Y" }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="col-md-6">
+            <table class="table table-sm table-bordered mb-0">
+                <tbody>
+                    <tr>
+                        <th class="table-light" style="width: 45%;">Pay Period</th>
+                        <td>{{ payslip.month_name }} {{ payslip.year }}</td>
+                    </tr>
+                    <tr>
+                        <th class="table-light">Working Days</th>
+                        <td>{{ payslip.working_days }}</td>
+                    </tr>
+                    <tr>
+                        <th class="table-light">Leave Days</th>
+                        <td>{{ payslip.leave_days }}</td>
+                    </tr>
+                    <tr>
+                        <th class="table-light">Paid Days / Per-Day</th>
+                        <td>{{ payslip.paid_days }} days (&#8377; {{ payslip.per_day_salary|floatformat:2 }}/day)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <div class="border rounded-1 overflow-hidden h-100">
+                <div class="payslip-section-title">Earnings</div>
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        <tr>
+                            <td>Basic Salary</td>
+                            <td class="text-end">&#8377; {{ payslip.basic|floatformat:2 }}</td>
+                        </tr>
+                        <tr>
+                            <td>House Rent Allowance (HRA)</td>
+                            <td class="text-end">&#8377; {{ payslip.hra|floatformat:2 }}</td>
+                        </tr>
+                        <tr>
+                            <td>Dearness Allowance (DA)</td>
+                            <td class="text-end">&#8377; {{ payslip.da|floatformat:2 }}</td>
+                        </tr>
+                        <tr>
+                            <td>Other Allowances</td>
+                            <td class="text-end">&#8377; {{ payslip.other_allowances|floatformat:2 }}</td>
+                        </tr>
+                        <tr class="table-light fw-semibold">
+                            <td>Gross Salary</td>
+                            <td class="text-end">&#8377; {{ payslip.gross_salary|floatformat:2 }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-danger">Less: Loss of Pay (LOP)</td>
+                            <td class="text-end text-danger">- &#8377; {{ payslip.loss_of_pay_amount|floatformat:2 }}</td>
+                        </tr>
+                        <tr class="table-secondary fw-semibold">
+                            <td>Earned Gross Salary</td>
+                            <td class="text-end">&#8377; {{ payslip.earned_gross|floatformat:2 }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="border rounded-1 overflow-hidden h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="payslip-section-title">Deductions</div>
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            <tr>
+                                <td>Employees' State Insurance (ESI)</td>
+                                <td class="text-end">&#8377; {{ payslip.esi_deduction|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <td>Provident Fund (PF)</td>
+                                <td class="text-end">&#8377; {{ payslip.pf_deduction|floatformat:2 }}</td>
+                            </tr>
+                            <tr class="table-light fw-semibold">
+                                <td>Total Deductions</td>
+                                <td class="text-end">&#8377; {{ payslip.total_deductions|floatformat:2 }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="p-3 border-top bg-light small text-muted">
+                    <strong>Note:</strong> PF is proportionally adjusted for leave days taken; ESI is computed on Earned Gross Salary.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="net-pay-banner d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+        <div>
+            <div class="small text-uppercase text-muted fw-semibold">Net Payable Salary</div>
+            <div class="small text-dark mt-1">
+                <strong>In Words:</strong> {{ payslip.net_salary_in_words }}
+            </div>
+        </div>
+        <div class="fs-3 fw-bold text-primary">
+            &#8377; {{ payslip.net_salary|floatformat:2 }}
+        </div>
+    </div>
+
+    <div class="row mt-4 pt-3 border-top small text-muted">
+        <div class="col-6">
+            This is a system-generated payslip and does not require a physical signature.
+        </div>
+        <div class="col-6 text-end">
+            Authorized Signatory
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if auto_print %}
+<script>
+    window.addEventListener('load', function () {
+        window.print();
+    });
+</script>
+{% endif %}
+{% endblock %}

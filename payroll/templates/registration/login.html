@@ -1,0 +1,43 @@
+{% extends 'payroll/base.html' %}
+
+{% block title %}Login - Payslip System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <i class="bi bi-shield-lock text-primary fs-1"></i>
+                    <h4 class="mt-2 mb-1 fw-semibold">Payroll Portal Login</h4>
+                    <p class="text-muted small mb-0">Sign in to manage employees and generate payslips</p>
+                </div>
+
+                {% if form.errors %}
+                <div class="alert alert-danger py-2 small" role="alert">
+                    Invalid username or password. Please try again.
+                </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Username</label>
+                        <input type="text" name="username" autofocus required id="id_username" class="form-control" placeholder="Enter username">
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label">Password</label>
+                        <input type="password" name="password" required id="id_password" class="form-control" placeholder="Enter password">
+                    </div>
+                    {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
